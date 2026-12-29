@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Factory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--background,#090a0e);color:var(--foreground,#ecebe7);font-family:var(--font-sans,system-ui)}
+#stage{position:relative;width:100%;isolation:isolate;container-type:inline-size}
+.study{width:100%;--paper:#f5efe3;--cinnabar:#ff5136;--ink:#02050a;--sans: "Segoe UI",Arial,sans-serif;--serif:Georgia,"Times New Roman",serif;background:var(--ink);color:var(--paper);padding:16px;position:relative;overflow:hidden;border-radius:var(--radius,12px);aspect-ratio:16/9;user-select:none;-webkit-user-select:none;font:400 clamp(12px,1.1cqw,21px)/1.3 var(--sans)}
+canvas{display:block;pointer-events:none}
+.scene,.controls,.film,.essay{position:absolute;inset:0;width:100%;height:100%}
+.scene,.film{pointer-events:none}
+[hidden]{display:none!important}
+button{appearance:none;cursor:pointer;min-height:44px;font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:manipulation;text-align:left;outline-offset:2px}
+:focus-visible{outline:1.5px solid #fff4ce}
+.name{font:400 clamp(20px,2.7cqw,54px)/1.12 var(--serif);position:absolute;top:5%;left:3.5%;pointer-events:none;letter-spacing:-.026em;text-shadow:0 1px 3px #02050a}
+.name small{display:block;margin-top:.4em;font:400 clamp(11px,1.22cqw,22px)/1.2 var(--sans);letter-spacing:.01em}
+.sound{position:absolute;z-index:6;right:2.2%;top:calc(5% - 9px);display:flex;align-items:center;gap:.58em;background:transparent;color:inherit;padding:0 1em;isolation:isolate;text-shadow:0 1px 3px #02050a}
+.sound::before{content:"";pointer-events:none;position:absolute;inset:-13px -22px;background:radial-gradient(ellipse at 52% 47%,#02050af5 4%,#02050ac9 44%,#02050a00 73%);z-index:-1}
+.sound svg{width:1.29em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.sound:active{transform:scale(.97)}
+.essay{padding:0;pointer-events:none}
+.essay>*{pointer-events:auto}
+.copy{position:absolute;top:48%;left:5.7%;width:35.6%;transform:translateY(-50%)}
+.index{font-size:clamp(11px,1.12cqw,20px);color:#d8d4ca;font-variant-numeric:tabular-nums}
+.copy h1{font:normal clamp(36px,5.5cqw,115px)/.98 var(--serif);letter-spacing:-.045em;text-wrap:balance;margin:.29em 0 .38em}
+.copy p{font:normal clamp(14px,1.34cqw,26px)/1.47 var(--sans);color:#d0d0cf;margin:0;max-width:37ch;text-wrap:pretty}
+.study:has(.essay:not([hidden])) .name small{visibility:hidden}
+
+@container(min-width:581px) and (max-width:920px){
+ .study{height:calc(44cqw + 118px);aspect-ratio:auto}
+ .copy{width:37.5%;top:49%}
+}
+@container(max-width:580px){
+ .study{aspect-ratio:1/1.44;min-height:512px}
+ .name{top:4.4%;left:5.7%}.sound{top:calc(4.4% - 9px);right:2%}
+ .copy{top:54%;width:88.6%;transform:none}
+ .copy h1{font-size:clamp(29px,8.85cqw,53px);margin:.24em 0 .26em;line-height:1.04}
+ .copy p{font-size:clamp(14px,3.63cqw,20px);line-height:1.4}
+}
+@container(max-width:355px){.next span{display:none}.name{font-size:18px}.sound{padding:0 .75em}}
+.copy h1:focus{outline:none}
+.copy .source{font:500 clamp(13px,1.24cqw,22px)/1.2 var(--sans);display:inline-flex;margin-top:1em;gap:.48em;min-height:44px;align-items:center;color:var(--paper);text-underline-offset:.27em;text-decoration-thickness:1px}
+.source svg{width:.85em;height:.85em}
+.source:hover{color:#ffb195}
+.station{position:absolute;left:45.3%;top:14.6%;width:49%;height:65%;opacity:0;pointer-events:none;overflow:hidden;transition:opacity .22s ease-out}
+.showcase .station{opacity:1;pointer-events:auto}
+.station section{height:100%;width:100%;display:flex;flex-direction:column;position:relative;font-size:clamp(13px,1.31cqw,23px)}
+.cutroom{background:#151618}
+.frames{flex:1;position:relative}
+.frames canvas{position:absolute;width:100%;height:100%;object-fit:cover}
+.splice,.timeline{display:flex;align-items:center;gap:4%;padding:0 5%;min-height:44px}
+.splice{padding-top:2%}
+.splice span{margin-right:auto;color:#d8d4ca}
+.splice button{padding:0 .5em;color:#ccc7bf}
+.splice button[aria-pressed=true]{color:var(--paper);text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#ff8155;text-decoration-thickness:2px}
+.splice button:active{opacity:.75}
+@media(hover:hover){.splice button:hover{color:#ffb195}}
+.timeline{padding-bottom:2%;font-size:.95em}
+.timeline input{margin:0;flex:1;min-width:0;height:44px;accent-color:#ff8155;cursor:ew-resize;touch-action:pan-y}
+@container(max-width:730px){.station section{font-size:12px}.matrix{padding-inline:3%;padding-top:6%}.message{max-width:55%}.takeAction,.loop{padding-inline:.85em}}
+@container(max-width:580px){
+ .study{min-height:586px}
+ .station{left:5.7%;width:88.6%;top:11.7%;height:41.6%}
+ .station section{font-size:clamp(13px,3.4cqw,18px)}
+ .essay .copy{top:56.1%}
+ .copy .source{margin-top:.24em;font-size:clamp(13px,3.63cqw,18px)}
+}
+@media(prefers-reduced-motion:reduce){.sheet,.tile,.route,.reject,.station,.agent{transition:none}}
+
+body{background:#02050a}
+.study{border-radius:0}
+.legend small{font-variant-numeric:tabular-nums}
+@container(max-width:580px){
+ .study{height:clamp(max(568px,151cqw),100svh,212cqw)}
+ .legend{bottom:calc(max(64cqw, 36%) + 12px)}
+ .splice{gap:2%}.splice button{min-width:44px;text-align:center}
+ .copy p{font-size:clamp(13px,3.63cqw,20px)}
+ .copy h1{margin:.18em 0 .2em}
+ .copy p{max-width:none}
+ .drumTop::before,.drumTop::after{display:none}
+ .matrix{padding:4% 1% 1%}
+ .study{min-height:max(568px,151cqw)}
+}
+@container(min-width:581px) and (max-width:920px){.study{min-height:510px}.copy h1{font-size:5cqw}}
+.study{height:100vh;height:100dvh;min-height:0;aspect-ratio:auto}
+.splice button{min-width:44px;text-align:center}
+@media(min-width:350px) and (max-width:580px) and (min-height:695px){
+ .copy p{font-size:clamp(15px,3.63vw,20px);line-height:1.4}
+ .copy .source{font-size:clamp(14px,3.63vw,18px)}
+}
+@media(min-width:581px) and (max-aspect-ratio:1/1){
+ .station{height:50vw;top:calc(48% - 25vw)}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+<section class="study" aria-label="Story Factory">
+<div class="name">Mohamed Chalal<small>Front-end engineer</small></div>
+<article class="essay showcase" aria-labelledby="ptitle">
+ <div class="copy">
+   <div class="index">Film tools  /  Rust</div><h1 id="ptitle" tabindex="-1">Story Factory</h1><p>Story Factory turns story plans into short films with human review along the way. Scrub from Sea to Peaks to compare a cut with a dissolve.</p>
+   
+ </div>
+ <div class="station">
+  <section class="cutroom" aria-label="Example scene transition">
+   <div class="frames"><canvas class="skyA" aria-hidden="true"></canvas><canvas class="skyB" aria-hidden="true"></canvas></div>
+   <div class="splice"><span>Example edit</span><button aria-pressed="true">Cut</button><button aria-pressed="false">Dissolve</button></div>
+   <label class="timeline">Sea<input type="range" min="0" max="100" value="25" aria-label="Scrub scene transition">Peaks</label>
+  </section>
+ </div>
+</article>
+</section>
+</div>
+<script>
+'use strict';
+const stage=document.getElementById('stage'), $=q=>stage.querySelector(q);
+const PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, mix=(a,b,t)=>a+(b-a)*t, clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t));
+const tau=PI*2;
+function smooth(a,b,x){
+ const k=clamp((x-a)/(b-a));return k*k*(3-2*k)
+}
+/*include:print.js*/
+const scrub=$('.timeline input'),choices=[...stage.querySelectorAll('.splice button')];
+function blend(){
+ const t=+scrub.value/100,fade=choices[1].getAttribute('aria-pressed')==='true';
+ const a=fade?smooth(.1,.9,t):Number(t>=.5);
+ $('.skyB').style.opacity=a;
+ scrub.setAttribute('aria-valuetext',Math.round(t*100)+'%, '+(a===0?'sea at sunset':a===1?'moonlit peaks':'sea dissolving into peaks'))
+}
+function transition(fade){
+ choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(fade))));
+ blend()
+}
+choices.forEach((b,i)=>b.onclick=()=>transition(Boolean(i)));
+scrub.oninput=blend;
+ for(const [i,target] of [$('.skyA'),$('.skyB')].entries()){
+  target.width=1200;target.height=960;const g=target.getContext('2d');g.scale(1.2,1.2);printScene(g,i)
+ }
+scrub.value=48;transition(false)
+</script>
+</body>
+</html>

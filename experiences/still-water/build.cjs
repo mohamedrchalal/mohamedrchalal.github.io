@@ -1,0 +1,13 @@
+const fs=require('node:fs')
+process.chdir(__dirname)
+const css=fs.readFileSync('fonts.css','utf8').replace(/https:\/\/fonts\.gstatic\.com\/[^)]+/g,url=>{
+ const bytes=fs.readFileSync('fonts/'+new URL(url).pathname.split('/').pop())
+ if(bytes.toString('ascii',0,4)!=='wOF2')throw Error('Missing font '+url)
+ return 'data:font/woff2;base64,'+bytes.toString('base64')
+})
+const html=fs.readFileSync('source.html','utf8')
+ .replace(/(WEBGL|CPU)_(WIDE|SQUARE|TALL)/g,key=>'data:image/webp;base64,'+fs.readFileSync(key.toLowerCase().replace('_','-')+'.webp').toString('base64'))
+ .replace('/*software*/',()=>fs.readFileSync('software.js','utf8')).replace('FIGURE_PNG',()=>fs.readFileSync('figure.png').toString('base64')).replace(/^<link .*id="type".*$/m,()=>'<style id="type">'+css+'</style>')
+if(html.includes('fonts.googleapis.com'))throw Error('Check source font links')
+fs.mkdirSync('dist',{recursive:true})
+fs.writeFileSync('dist/index.html',html)

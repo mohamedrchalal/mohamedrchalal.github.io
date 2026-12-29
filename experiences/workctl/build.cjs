@@ -1,0 +1,5 @@
+const fs=require('node:fs')
+process.chdir(__dirname)
+fs.mkdirSync('dist',{recursive:true})
+let page=fs.readFileSync('entry.html','utf8').replace(/\/\*include:([\w.-]+)\*\//g,(_,file)=>fs.readFileSync(file,'utf8'))
+fs.writeFileSync('dist/index.html',page)

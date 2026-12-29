@@ -1,0 +1,27 @@
+[
+  {
+    "id": "workctl",
+    "name": "workctl",
+    "nav": "bottom"
+  },
+  {
+    "id": "beatfarmer",
+    "name": "BeatFarmer",
+    "nav": "bottom"
+  },
+  {
+    "id": "story-factory",
+    "name": "Story Factory",
+    "nav": "bottom"
+  },
+  {
+    "id": "night-paws",
+    "name": "Night Paws",
+    "nav": "game"
+  },
+  {
+    "id": "still-water",
+    "name": "Still Water",
+    "nav": "gallery"
+  }
+]

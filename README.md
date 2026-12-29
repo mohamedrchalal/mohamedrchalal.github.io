@@ -1,0 +1,24 @@
+# Mohamed Chalal's portfolio
+
+A hummingbird you browse by dragging its wing. Each stop on the arc opens a project with something to try: hand a task from one coding agent to another, tap out a beat, compare a cut with a dissolve, play a cat, or write on the light in Still Water.
+
+Everything is one HTML file with no framework, packages or network requests. Outbound project links are the only thing that needs a connection.
+
+## Run it
+
+Open `index.html` in a browser. To change something, edit the source and run `node build.cjs` with Node.js 18 or later.
+
+## How it is put together
+
+- [`shell/`](shell) draws the bird, the reel and the flight between pages, and handles sound and navigation.
+- [`experiences/`](experiences) holds one folder per project. Each builds to a page that works by itself. Only the open page is mounted, in a frame of its own.
+- [`manifest.json`](manifest.json) sets the order.
+- [Still Water](experiences/still-water) works out how a sheet of water has to be shaped so that the light falling through it draws a picture on the wall. It runs on WebGL2, with a Canvas version for computers without it.
+
+It works by keyboard and touch, and has a version with less motion for people who ask their system for that.
+
+## Credits
+
+Designed and directed by Mohamed Chalal. Built with coding agents (Claude Code and Codex).
+
+The fonts Alexandria, Michroma and Mona Sans are used under the [SIL Open Font License](experiences/still-water/fonts/OFL.txt).
