@@ -1,6 +1,8 @@
 # Mohamed Chalal's portfolio
 
-A hummingbird you browse by dragging its wing. Each stop on the arc opens a project with something to try: hand a task from one coding agent to another, tap out a beat, compare a cut with a dissolve, play a cat, or write on the light in Still Water.
+[mohamedrchalal.com](https://mohamedrchalal.com/)
+
+A hummingbird you browse by dragging its wing. Each stop on the arc opens a project with something to try: hand a task from one coding agent to another, make a four-bar song, compare a cut with a dissolve, play a cat, or write on the light in Still Water.
 
 Everything is one HTML file with no framework, packages or network requests. Outbound project links are the only thing that needs a connection.
 
@@ -13,9 +15,17 @@ Open `index.html` in a browser. To change something, edit the source and run `no
 - [`shell/`](shell) draws the bird, the reel and the flight between pages, and handles sound and navigation.
 - [`experiences/`](experiences) holds one folder per project. Each builds to a page that works by itself. Only the open page is mounted, in a frame of its own.
 - [`manifest.json`](manifest.json) sets the order.
+- [BeatFarmer](experiences/beatfarmer) plays a small song with the drum recipes, voices and song rules of [BeatFarmer Studio](https://github.com/mohamedrchalal/beatfarmer-studio). All of it is synthesized on the page.
 - [Still Water](experiences/still-water) works out how a sheet of water has to be shaped so that the light falling through it draws a picture on the wall. It runs on WebGL2, with a Canvas version for computers without it.
 
 It works by keyboard and touch, and has a version with less motion for people who ask their system for that.
+
+## Addresses
+
+- The site's own address is `site` at the top of [`build.cjs`](build.cjs). It goes into the link preview and the canonical link. [`preview.jpg`](preview.jpg) is the picture shown when someone shares the link.
+- The BeatFarmer address is the "Open BeatFarmer" link in [`experiences/beatfarmer/entry.html`](experiences/beatfarmer/entry.html).
+
+Run `node build.cjs` after changing either one.
 
 ## Credits
 

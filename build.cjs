@@ -1,4 +1,6 @@
 const fs=require('node:fs'),{execFileSync}=require('node:child_process')
+// The public address, used for the link preview and search results. End it with a slash.
+const site='https://mohamedrchalal.com/'
 process.chdir(__dirname)
 const read=file=>fs.readFileSync(file,'utf8').replace(/^\ufeff/,'')
 const projects=JSON.parse(read('manifest.json'))
@@ -20,4 +22,4 @@ const pages=projects.map(({id,nav},index)=>{
 const src=name=>read('shell/'+name+'.js')
 const bundle=[src('init'),'const projects='+JSON.stringify(projects)+',count=projects.length,pages='+JSON.stringify(pages).replaceAll('<','\\u003c')+';',src('engraving'),src('plates').replace('/*slides*/',()=>slides),src('sound'),src('reel'),src('navigation'),src('start')].join('\n')
 // GitHub Pages serves this file from the top of the repository.
-fs.writeFileSync('index.html',read('shell/index.html').replace('/*navigation*/',()=>read('shell/navigation.css')).replace('/*bundle*/',()=>bundle))
+fs.writeFileSync('index.html',read('shell/index.html').replaceAll('/*site*/',site).replace('/*navigation*/',()=>read('shell/navigation.css')).replace('/*bundle*/',()=>bundle))
