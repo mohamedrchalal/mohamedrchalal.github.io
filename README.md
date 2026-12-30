@@ -4,7 +4,7 @@
 
 A hummingbird you browse by dragging its wing. Each stop on the arc opens a project with something to try: hand a task from one coding agent to another, make a four-bar song, compare a cut with a dissolve, play a cat, or write on the light in Still Water.
 
-Everything is one HTML file with no framework, packages or network requests. Outbound project links are the only thing that needs a connection.
+The page is one HTML file with no framework or packages, and it loads nothing else but its icon. Outbound project links are the only thing that needs a connection.
 
 ## Run it
 
@@ -17,6 +17,8 @@ Open `index.html` in a browser. To change something, edit the source and run `no
 - [`manifest.json`](manifest.json) sets the order.
 - [BeatFarmer](experiences/beatfarmer) plays a small song with the drum recipes, voices and song rules of [BeatFarmer Studio](https://github.com/mohamedrchalal/beatfarmer-studio). All of it is synthesized on the page.
 - [Still Water](experiences/still-water) works out how a sheet of water has to be shaped so that the light falling through it draws a picture on the wall. It runs on WebGL2, with a Canvas version for computers without it.
+
+Every project has an address, such as `/#beatfarmer`, so the browser's Back button and shared links work. [`404.html`](404.html) answers for any other path.
 
 It works by keyboard and touch, and has a version with less motion for people who ask their system for that.
 

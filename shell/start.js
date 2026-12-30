@@ -1,4 +1,4 @@
-wire();
+wire();follow();
 if(typeof ResizeObserver!=='undefined'){
  const resizer=new ResizeObserver(()=>{if(cw!==card.clientWidth||ch!==card.clientHeight)size()});resizer.observe(card)
 }

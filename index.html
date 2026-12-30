@@ -6,6 +6,8 @@
 <title>Mohamed Chalal · Front-end engineer</title>
 <meta name="description" content="Drag a hummingbird's wing to browse personal projects and games by Mohamed Chalal. Each one has something to try.">
 <meta name="theme-color" content="#02050a">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="canonical" href="https://mohamedrchalal.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mohamed Chalal">
@@ -159,6 +161,21 @@ body{background:#02050a}
 </article>
 </section>
 </div>
+<noscript>
+<style>#stage{display:none}main{max-width:36rem;margin:auto;padding:3rem 1.5rem;font:400 1.0625rem/1.6 "Segoe UI",Arial,sans-serif;color:#f5efe3}h1{font:400 2rem/1.15 Georgia,serif}a{color:inherit}li{margin:.75rem 0}ul{padding:0;list-style:none}</style>
+<main>
+<h1>Mohamed Chalal</h1>
+<p>Front-end engineer. These are personal projects and games. They need JavaScript to run on this page.</p>
+<ul>
+<li><a href="https://github.com/mohamedrchalal/workctl">workctl</a> keeps unfinished edits in the same Git worktree when a coding agent stops.</li>
+<li><a href="https://beatfarmer.mohamedrchalal.com/">BeatFarmer</a> is a collaborative browser sequencer. Its <a href="https://github.com/mohamedrchalal/beatfarmer-studio">code</a> is on GitHub.</li>
+<li>Story Factory turns story plans into short films with human review along the way.</li>
+<li>Night Paws is a game about a cat.</li>
+<li>Still Water shapes a sheet of water so that the light falling through it draws a picture.</li>
+</ul>
+<p><a href="https://github.com/mohamedrchalal">GitHub</a></p>
+</main>
+</noscript>
 <script>
 'use strict';
 const stage=document.getElementById('stage'), $=q=>stage.querySelector(q);
@@ -1266,12 +1283,12 @@ function setRotorRate(){
  program(output.gain,(r,t)=>(1-smooth(1.64,2.105,t))*(.82+.24*smooth(3,32,r))*smooth(beg,beg+.038,t))
 }
 
-function launch(n,trigger=handle){
+function launch(n,trigger=handle,direct=trigger===$('.about')){
  if(mode!=='rest'||drag)return;
  returnAt=0;resetDock();clickSound();wasWing=true;hovered=-1;wake=true;retarget=trigger;
- const from=position;selected=n;position=n;label();snap=null;
+ const from=position;selected=n;position=n;label();snap=null;record(projects[n]);
  prepare();controls.hidden=true;essay.hidden=false;essay.inert=true;essay.style.opacity='0';
- if(reduce.matches||flown||trigger===$('.about')){detail();return}
+ if(reduce.matches||flown||direct){detail();return}
  launchPhase=phase;
  if(softwareDisplay&&canvas.width>1460){
   canvas.width=1460;canvas.height=Math.round(1460*ch/cw)
@@ -1416,7 +1433,7 @@ function wire(){
  }
  bindOpener(legend,()=>snap?.end??selected);
  $('.about').onclick=e=>launch(projects.findIndex(p=>p.id==='still-water'),e.currentTarget);
- $('.return').onclick=home;
+ $('.return').onclick=back;
  $('.next').onclick=nextPage
  function positionOnWing(e){
    const box=card.getBoundingClientRect();
@@ -1479,7 +1496,7 @@ function wire(){
    e.preventDefault();anchor();snap=null;resetDock();wake=true;revealed=1;hovered=-1;change(v);dock.at=dock.to=0;dock.power=dock.goal=1;paintFilm();queue()
  });
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&mode!=='rest'){e.preventDefault();home()}
+  if(e.key==='Escape'&&mode!=='rest'){e.preventDefault();back()}
  });
  label();size();lastTime=performance.now();queue()
 }
@@ -1547,17 +1564,37 @@ function ready(page){
  page.dataset.ready='true'
  page.classList.remove('pending')
 }
-function nextPage(){
- if(mode!=='page')return
- unmount();clickSound();selected=other(selected+1);position=selected;detail()
+function show(n){
+ unmount();clickSound();selected=position=n;record(projects[n]);detail()
 }
+function nextPage(){
+ if(mode==='page')show(other(selected+1))
+}
+// Every project has an address, so Back, Forward and shared links work.
+const title=document.title
+function record(project){
+ document.title=project?project.name+' · Mohamed Chalal':title
+ if(location.hash.slice(1)!==(project?.id||''))history.pushState(null,'',project?'#'+project.id:location.pathname+location.search)
+}
+function back(e){
+ home(e);record()
+}
+// The address has changed already, so nothing is recorded here.
+function follow(){
+ const n=projects.findIndex(p=>p.id===location.hash.slice(1))
+ if(n<0||mode==='rise')home()
+ if(n<0)document.title=title
+ else if(mode!=='page')launch(n,handle,true)
+ else if(n!==selected)show(n)
+}
+addEventListener('popstate',follow)
 addEventListener('message',e=>{
  if(!frame||e.source!==frame.contentWindow)return
- if(e.data==='stillpoint:back')home()
+ if(e.data==='stillpoint:back')back()
  if(e.data==='stillpoint:settled')ready(frame)
 })
 
-wire();
+wire();follow();
 if(typeof ResizeObserver!=='undefined'){
  const resizer=new ResizeObserver(()=>{if(cw!==card.clientWidth||ch!==card.clientHeight)size()});resizer.observe(card)
 }

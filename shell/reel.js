@@ -213,12 +213,12 @@ function setRotorRate(){
  program(output.gain,(r,t)=>(1-smooth(1.64,2.105,t))*(.82+.24*smooth(3,32,r))*smooth(beg,beg+.038,t))
 }
 
-function launch(n,trigger=handle){
+function launch(n,trigger=handle,direct=trigger===$('.about')){
  if(mode!=='rest'||drag)return;
  returnAt=0;resetDock();clickSound();wasWing=true;hovered=-1;wake=true;retarget=trigger;
- const from=position;selected=n;position=n;label();snap=null;
+ const from=position;selected=n;position=n;label();snap=null;record(projects[n]);
  prepare();controls.hidden=true;essay.hidden=false;essay.inert=true;essay.style.opacity='0';
- if(reduce.matches||flown||trigger===$('.about')){detail();return}
+ if(reduce.matches||flown||direct){detail();return}
  launchPhase=phase;
  if(softwareDisplay&&canvas.width>1460){
   canvas.width=1460;canvas.height=Math.round(1460*ch/cw)
@@ -363,7 +363,7 @@ function wire(){
  }
  bindOpener(legend,()=>snap?.end??selected);
  $('.about').onclick=e=>launch(projects.findIndex(p=>p.id==='still-water'),e.currentTarget);
- $('.return').onclick=home;
+ $('.return').onclick=back;
  $('.next').onclick=nextPage
  function positionOnWing(e){
    const box=card.getBoundingClientRect();
@@ -426,7 +426,7 @@ function wire(){
    e.preventDefault();anchor();snap=null;resetDock();wake=true;revealed=1;hovered=-1;change(v);dock.at=dock.to=0;dock.power=dock.goal=1;paintFilm();queue()
  });
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&mode!=='rest'){e.preventDefault();home()}
+  if(e.key==='Escape'&&mode!=='rest'){e.preventDefault();back()}
  });
  label();size();lastTime=performance.now();queue()
 }

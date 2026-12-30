@@ -45,12 +45,32 @@ function ready(page){
  page.dataset.ready='true'
  page.classList.remove('pending')
 }
-function nextPage(){
- if(mode!=='page')return
- unmount();clickSound();selected=other(selected+1);position=selected;detail()
+function show(n){
+ unmount();clickSound();selected=position=n;record(projects[n]);detail()
 }
+function nextPage(){
+ if(mode==='page')show(other(selected+1))
+}
+// Every project has an address, so Back, Forward and shared links work.
+const title=document.title
+function record(project){
+ document.title=project?project.name+' · Mohamed Chalal':title
+ if(location.hash.slice(1)!==(project?.id||''))history.pushState(null,'',project?'#'+project.id:location.pathname+location.search)
+}
+function back(e){
+ home(e);record()
+}
+// The address has changed already, so nothing is recorded here.
+function follow(){
+ const n=projects.findIndex(p=>p.id===location.hash.slice(1))
+ if(n<0||mode==='rise')home()
+ if(n<0)document.title=title
+ else if(mode!=='page')launch(n,handle,true)
+ else if(n!==selected)show(n)
+}
+addEventListener('popstate',follow)
 addEventListener('message',e=>{
  if(!frame||e.source!==frame.contentWindow)return
- if(e.data==='stillpoint:back')home()
+ if(e.data==='stillpoint:back')back()
  if(e.data==='stillpoint:settled')ready(frame)
 })
