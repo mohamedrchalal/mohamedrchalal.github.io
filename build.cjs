@@ -20,6 +20,8 @@ const pages=projects.map(({id,nav},index)=>{
  return html.replace('</head>','<style>'+styles+'</style></head>').replace('</body>',bridge+'</body>')
 })
 const src=name=>read('shell/'+name+'.js')
-const bundle=[src('init'),'const projects='+JSON.stringify(projects)+',count=projects.length,pages='+JSON.stringify(pages).replaceAll('<','\\u003c')+';',src('engraving'),src('plates').replace('/*slides*/',()=>slides),src('sound'),src('reel'),src('navigation'),src('start')].join('\n')
+const bundle=[src('init'),'const projects='+JSON.stringify(projects)+',count=projects.length;',src('engraving'),src('plates').replace('/*slides*/',()=>slides),src('sound'),src('reel'),src('navigation'),src('start')].join('\n')
+// The reel comes first and draws at once. The project pages, nearly all of the file, follow it.
+const deliveries=pages.map((html,n)=>'<script>deliver('+n+','+JSON.stringify(html).replaceAll('<','\\u003c')+')</script>').join('\n')
 // GitHub Pages serves this file from the top of the repository.
-fs.writeFileSync('index.html',read('shell/index.html').replaceAll('/*site*/',site).replace('/*navigation*/',()=>read('shell/navigation.css')).replace('/*bundle*/',()=>bundle))
+fs.writeFileSync('index.html',read('shell/index.html').replaceAll('/*site*/',site).replace('/*navigation*/',()=>read('shell/navigation.css')).replace('/*bundle*/',()=>bundle).replace('/*pages*/',()=>deliveries))

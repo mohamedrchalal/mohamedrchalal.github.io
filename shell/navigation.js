@@ -1,4 +1,10 @@
 ﻿let frame,mountedAt
+const pages=[]
+// Called by the scripts at the end of the file, as each project arrives.
+function deliver(n,html){
+ pages[n]=html
+ if(frame&&n===selected)frame.srcdoc=html
+}
 function prepare(){
  essay.className='essay '+projects[selected].nav
  const nextName=projects[other(selected+1)].name
@@ -25,10 +31,13 @@ function detail(){
  frame.allowFullscreen=true
  const page=frame
  // The previous picture stays in place until the destination has a usable frame.
+ // On a slow connection the page itself may still be on its way.
+ const late=!pages[selected]
  const still=reduce.matches&&projects[selected].nav==='gallery'
- if(still)page.className='pending'
+ if(still||late)page.className='pending'
+ if(late)paintFilm()
  page.onload=()=>{
-  if(page!==frame)return
+  if(page!==frame||!page.srcdoc)return
   const doc=page.contentDocument
   // The embedded still is available at load, even on a cold shader compile.
   if(still)page.classList.remove('pending')
@@ -37,7 +46,7 @@ function detail(){
   const entry=doc.querySelector('#ptitle,.night')||doc.querySelector('#stage')
   if(entry){entry.tabIndex=-1;entry.focus({preventScroll:true})}
  }
- frame.srcdoc=pages[selected]
+ if(!late)frame.srcdoc=pages[selected]
  essay.prepend(frame)
  if(document.activeElement!==$('.next'))frame.focus({preventScroll:true})
 }
