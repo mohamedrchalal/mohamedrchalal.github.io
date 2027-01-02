@@ -58,7 +58,8 @@
 .node[data-s=done] .state{color:var(--sage)}
 .node .air{position:absolute;right:.5em;top:-.75em;padding:.1em .5em;border-radius:5px;background:#3a1f2a;opacity:0;transition:opacity .2s}
 .node.streams .air{opacity:1}
-.slim .node{flex-direction:row;gap:.35em}
+.slim .node{flex-direction:row;gap:.25em}
+.slim .jewel{width:1.3em}.slim .jewel .face{--as:1.3em}
 .slim .state>span:last-child{display:none}
 .slim .node b{font-size:1em}
 .slim .node .air{right:-3px;top:-3px;width:9px;height:9px;padding:0;border-radius:50%;background:var(--live);font-size:0}

@@ -128,7 +128,7 @@ function layout(){
  const pw=wide?w-side:w,ph=h-top,slim=!wide&&ph<em*16+76
  root.style.fontSize=em+'px';root.style.setProperty('--top',top+'px');root.style.setProperty('--rail',side+'px')
  root.dataset.layout=wide?'wide':'compact';root.classList.toggle('slim',slim)
- const gap=wide?em*1.3:8,nh=Math.round(em*(slim?2.1:wide?4:3.7)),free=(pw-4*gap)/3
+ const gap=wide?em*1.3:slim?6:8,nh=Math.round(em*(slim?2.1:wide?4:3.7)),free=(pw-4*gap)/3
  const nw=id=>Math.round(wide?id==='fares'?em*11.4:Math.min((pw-em*11.4-4*gap)/2,em*9):id==='fares'?Math.min(free*1.14,em*9.4):Math.min(free*.93,em*8.2))
  const gh=em*2.5,pad=slim?6:wide?em*1.4:10,air=(ph-pad*2-gh-nh*3)/3
  S={w,h,wide,em,top,side,pw,ph,slim,gh,nh,at:{},tray:{}}
@@ -302,8 +302,8 @@ function buttons(){
 }
 function tick(ms){
  frame=0
- if(!playing)return
- now=Math.min(END,now+Math.min(.05,(ms-before)/1000));before=ms
+ if(!playing||document.hidden)return
+ now=Math.min(END,now+Math.max(0,Math.min(.05,(ms-before)/1000)));before=ms
  if(yours&&!asked&&now>=ASKING){now=ASKING;playing=false}
  if(now>=T.choose)asked=true
  if(now>=END)playing=false
@@ -337,7 +337,7 @@ replyButtons.forEach((b,i)=>b.onclick=()=>{
  if(reduce.matches){now=steps[4];draw(now);buttons()}else{now=T.choose;play()}
  if(mine)run.focus({preventScroll:true})
 })
-document.addEventListener('visibilitychange',()=>{before=performance.now()})
+document.addEventListener('visibilitychange',()=>{before=performance.now();if(playing&&!document.hidden)frame||=requestAnimationFrame(tick)})
 reduce.addEventListener('change',begin)
 function begin(){
  pause();choice=0;yours=asked=false
