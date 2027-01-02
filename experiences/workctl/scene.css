@@ -63,7 +63,8 @@
 .slim .state>span:last-child{display:none}
 .slim .node b{font-size:1em}
 .slim .node .air{right:-3px;top:-3px;width:9px;height:9px;padding:0;border-radius:50%;background:var(--live);font-size:0}
-.slim .me,.slim .item.bot small,.slim .code div:first-child,.slim .item.label,.slim .item[data-i=plan]{display:none}
+.plain .me,.slim .item.bot small,.slim .code div:first-child,.tight .code div:first-child,.terse .past,.bare .shell,.brief .item.dm small{display:none}
+.brief .item.dm{height:2.4em}
 .slim .item.room{height:1.95em}.slim .item.bot{height:2.1em;--as:1.6em}.slim .item.bot::before{height:1.3em}
 .slim .state{order:-1}
 .fly{position:absolute;left:0;top:0;--as:1.95em;opacity:0;z-index:7}

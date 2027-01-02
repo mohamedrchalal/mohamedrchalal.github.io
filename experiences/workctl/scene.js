@@ -75,17 +75,17 @@ const run=$('.run'),answer=$('.answer')
 // ---- When things happen, in seconds ----
 const END=34.4
 const T={split:1,sort:2.9,link:4.7,rooms:6.3,
- join:{pip:7.1,moss:7.8,wren:8.4,pip2:30.5},live:9.6,
- timesReview:10.3,timesDone:11.5,leave:12,
- open:13.4,type:13.9,stop:17.7,write:18.3,read:19.8,choose:23.9,
- reply:24.9,back:26,close:27.5,faresReview:28,faresDone:29.2,unlock:29.5,last:33.4}
+ join:{pip:7.1,moss:7.8,wren:8.4,pip2:30.8},live:9.3,shut:10.4,
+ timesReview:10.9,timesDone:11.9,leave:12.4,
+ open:13.4,type:13.8,stop:16.5,write:17.1,read:18.6,choose:23.5,resume:24.2,
+ reply:24.4,back:25.4,close:28.1,faresReview:28.5,faresDone:29.6,unlock:29.9,again:31.5}
 // The steps of the version without motion. The third number of a step is where the question stands.
-const steps=[5.95,9.95,17.5,21.5,25.6,END],ASKING=21.5
+const steps=[5.95,10.86,17,21.5,25.3,END],ASKING=21.5
 const work={ // from, to: when each bot works, which is when its strand moves
- times:{who:'pip',from:7.9,spans:[[7.9,10.3]]},
- fares:{who:'moss',from:8.6,spans:[[8.6,T.stop],[24.7,T.faresReview]]},
+ times:{who:'pip',from:7.9,spans:[[7.9,T.timesReview]]},
+ fares:{who:'moss',from:8.6,spans:[[8.6,T.stop],[T.resume+.1,T.faresReview]]},
  map:{who:'wren',from:9.2,spans:[[9.2,END]]},
- book:{who:'pip',from:31.3,spans:[[31.3,END]]}
+ book:{who:'pip',from:T.again+.1,spans:[[T.again+.1,END]]}
 }
 const done={times:T.timesDone,fares:T.faresDone}
 const out=x=>1-(1-clamp(x))**3,travel=x=>{x=clamp(x);return x<.5?4*x*x*x:1-(2-2*x)**3/2}
@@ -94,9 +94,9 @@ const during=(t,a,b,edge=.24)=>Math.min(go(t,a,edge),1-go(t,b,edge))
 const pick=(t,list)=>{let v=list[0][1];for(const [at,x] of list)if(t>=at)v=x;return v}
 const stateOf=(id,t)=>({
  times:()=>pick(t,[[0,'planned'],[5.2,'ready'],[7.8,'claimed'],[T.timesReview,'review'],[T.timesDone,'done']]),
- fares:()=>pick(t,[[0,'planned'],[5.2,'ready'],[8.5,'claimed'],[T.stop+.2,'ask'],[24.6,'claimed'],[T.faresReview,'review'],[T.faresDone,'done']]),
+ fares:()=>pick(t,[[0,'planned'],[5.2,'ready'],[8.5,'claimed'],[T.stop+.2,'ask'],[T.resume,'claimed'],[T.faresReview,'review'],[T.faresDone,'done']]),
  map:()=>pick(t,[[0,'planned'],[5.2,'ready'],[9.1,'claimed']]),
- book:()=>pick(t,[[0,'planned'],[5.4,'waiting'],[T.unlock,'ready'],[31.2,'claimed']]),
+ book:()=>pick(t,[[0,'planned'],[5.4,'waiting'],[T.unlock,'ready'],[T.again,'claimed']]),
  guide:()=>pick(t,[[0,'planned'],[5.4,'waiting']]),
  launch:()=>pick(t,[[0,'planned'],[5.7,'waiting']])
 })[id]()
@@ -122,8 +122,8 @@ let S=null,playing=false,now=0,choice=0,asked=false,yours=false,frame=0,before=0
 function layout(){
  const w=root.clientWidth,h=root.clientHeight
  if(!w||!h)return
- const wide=w>=560&&h>=390
- const em=wide?clamp(w*.0202,12.5,20):clamp(Math.min(w*.0345,h*.05),12,15)
+ const wide=w>=560&&h>=370
+ const em=wide?clamp(Math.min(w*.0202,h*.034),12.5,20):clamp(Math.min(w*.0345,h*.05),12,15)
  const top=Math.round(em*(wide?3.7:h<300?2.5:3.1)),side=Math.round(wide?em*14.2:Math.min(w*.72,em*17))
  const pw=wide?w-side:w,ph=h-top,slim=!wide&&ph<em*16+76
  root.style.fontSize=em+'px';root.style.setProperty('--top',top+'px');root.style.setProperty('--rail',side+'px')
@@ -152,10 +152,21 @@ function layout(){
  const px=wide?em:slim?4:8,bottom=S.at.fares.y-nh/2-(slim?10:em*1.9)
  const room=bottom-S.goalTop.y-gh/2-8,want=em*(wide?21.5:17.6),tall=want>room?bottom-px:want
  Object.assign(panel.style,{left:(wide?side:0)+px+'px',width:pw-px*2+'px',top:top+bottom-tall+'px',height:tall+'px'})
+ // A low panel drops what the story can do without.
+ flag(root,'terse',tall<em*19);flag(root,'bare',tall<em*21);flag(root,'tight',!wide&&!slim&&tall<em*16.8)
  ping.style.top=top+6+'px'
- const size=[['label',2.1],['plan',2.3],['direct',2.9],['dm',3.7]],high=Object.fromEntries(size)
- const hide=slim?['label','plan']:[]
- for(const i of items)i.h=(hide.includes(i.id)?0:high[i.id]||(i.el.classList.contains('bot')?slim?2.1:3.2:slim?1.95:2.35))*em
+ // The rail gives up what matters least until its fullest moment fits: the preview, your own name, the heading, the first channel.
+ const high={label:2.1,plan:2.3,direct:2.9,dm:3.7},tallOf=i=>high[i.id]??(i.el.classList.contains('bot')?slim?2.1:3.2:slim?1.95:2.35)
+ const most=(wide?'label plan times fares map wren book pip2 direct dm':'label plan times pip fares moss map wren').split(' ')
+ let strip=slim?0:3.4
+ const full=()=>(most.reduce((sum,id)=>sum+tallOf(item[id]),.8)+strip)*em>ph
+ if(slim)high.label=high.plan=0
+ const short=full();if(short)high.dm=2.6
+ if(full())strip=0
+ if(full())high.label=0
+ if(full())high.plan=0
+ flag(root,'brief',short);flag(root,'plain',!strip)
+ for(const i of items){i.h=tallOf(i)*em;i.el.hidden=!i.h}
  const dpr=Math.min(2,devicePixelRatio||1)
  canvas.width=Math.round(pw*dpr);canvas.height=Math.round(ph*dpr);S.dpr=dpr
  cursor.innerHTML=wide?'<svg viewBox="0 0 22 26" width="22" height="26"><path d="M1.5 1.5v18.2l4.6-4 3.1 7.2 3.7-1.6-3.1-7h6.2z" fill="#0a0c12" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>':
@@ -171,7 +182,7 @@ const nodeSpot=(id,fx=0,fy=0)=>({x:(S.wide?S.side:0)+S.at[id].x+S.at[id].w*fx,y:
 function open(id,t){
  const j=T.join,r=T.rooms
  return ({label:()=>1,plan:()=>1,
-  times:()=>go(t,r,.45),fares:()=>go(t,r+.14,.45),map:()=>go(t,r+.26,.45),book:()=>go(t,30,.45),
+  times:()=>go(t,r,.45),fares:()=>go(t,r+.14,.45),map:()=>go(t,r+.26,.45),book:()=>go(t,T.unlock+.4,.45),
   pip:()=>Math.min(go(t,j.pip,.45),1-go(t,T.leave,.4)),moss:()=>Math.min(go(t,j.moss,.45),1-go(t,T.faresDone+.3,.4)),
   wren:()=>go(t,j.wren,.45),pip2:()=>go(t,j.pip2,.45),direct:()=>go(t,T.write,.4),dm:()=>go(t,T.write,.4)})[id]()
 }
@@ -184,11 +195,11 @@ function stack(t){
 function hand(t){
  const wide=S.wide,rest={x:S.w*.8,y:S.h*.93}
  const button=()=>spot(replyButtons[choice],.9,.72)
- const dmSpot=railSpot('dm',19.8,.9);dmSpot.y+=S.em*.9
- const stops=wide?[[12.1,rest],[13.15,railSpot('moss',13.4,.7)],[18.7,railSpot('moss',18.7,.7)],[19.5,dmSpot],[22.7,dmSpot],[23.7,button()]]:
-  [[5.5,rest],[6.15,spot($('.menu'),.5,.5)],[8.9,spot($('.menu'),.5,.5)],[9.3,{x:S.w*.88,y:S.h*.62}],[12.5,{x:S.w*.88,y:S.h*.62}],[13.15,nodeSpot('fares',.1,.1)],[18.7,nodeSpot('fares',.1,.1)],[19.5,spot(ping,.7,.6)],[22.7,spot(ping,.7,.6)],[23.7,button()]]
- const presses=wide?[13.3,19.7,T.choose-.1]:[6.2,9.35,13.3,19.7,T.choose-.1]
- const shown=(wide?[[12.1,14.6],[18.6,24.5]]:[[5.5,6.9],[8.8,9.9],[12.5,13.9],[18.9,20.3],[22.7,24.4]]).reduce((v,[a,b])=>Math.max(v,during(t,a,b,.3)),0)
+ const dmSpot=railSpot('dm',T.read,.9);dmSpot.y+=S.em*.9
+ const stops=wide?[[12.1,rest],[13.15,railSpot('moss',13.4,.7)],[T.write+.4,railSpot('moss',T.write+.4,.7)],[T.read-.3,dmSpot],[T.choose-1.2,dmSpot],[T.choose-.2,button()]]:
+  [[5.5,rest],[6.15,spot($('.menu'),.5,.5)],[12.1,spot($('.menu'),.5,.5)],[13.1,nodeSpot('fares',.1,.1)],[T.write+.4,nodeSpot('fares',.1,.1)],[T.read-.3,spot(ping,.7,.6)],[T.choose-1.2,spot(ping,.7,.6)],[T.choose-.2,button()]]
+ const presses=wide?[13.3,T.read-.1,T.choose-.1]:[6.2,T.shut-.05,13.3,T.read-.1,T.choose-.1]
+ const shown=(wide?[[12.1,14.6],[T.write+.3,T.choose+.6]]:[[5.5,6.9],[T.shut-.7,T.shut+.5],[12.1,13.9],[T.read-.9,T.read+.5],[T.choose-1.2,T.choose+.5]]).reduce((v,[a,b])=>Math.max(v,during(t,a,b,.3)),0)
  let p=stops[0][1]
  for(let i=1;i<stops.length;i++){const [a,from]=stops[i-1],[b,to]=stops[i];if(t>=a){const k=travel((t-a)/(b-a));p={x:mix(from.x,to.x,k),y:mix(from.y,to.y,k)}}}
  const down=presses.reduce((v,at)=>Math.max(v,t<at-.1||t>at+.26?0:t<at?(t-at+.1)/.1:1-(t-at)/.26),0)
@@ -215,10 +226,10 @@ function draw(t){
   }
   if(text(word,state==='ask'&&!wide?'Needs you':words[state]))enter(word)
  }
- const halted=t>=T.stop&&t<24.6
+ const halted=t>=T.stop&&t<T.resume
  flag(nodes.fares,'streams',t>=T.live&&t<T.stop);flag(nodes.map,'streams',t>=T.live+.3)
  // The rail, or on a narrow frame a drawer that the visitor opens.
- const drawer=wide?1:during(t,6.3,9.4,.42)
+ const drawer=wide?1:during(t,6.3,T.shut,.42)
  move(rail,wide?0:mix(-S.side-8,0,drawer),0);fade(shade,wide?0:drawer)
  const y=stack(t)
  for(const i of items){
@@ -229,10 +240,10 @@ function draw(t){
  }
  for(const [id,at] of Object.entries(T.join))flag(item[{pip:'times',moss:'fares',wren:'map',pip2:'book'}[id]].el,'on',t>=at)
  flag(item.times.el,'done',t>=done.times);flag(item.fares.el,'done',t>=done.fares)
- flag(item.moss.el,'over',wide&&!yours&&t>12.9&&t<13.4);flag(item.moss.el,'sel',t>=13.4&&t<19.8||t>=T.back&&t<T.close)
- flag(item.dm.el,'over',wide&&!yours&&t>19.3&&t<19.8);flag(item.dm.el,'sel',t>=19.8&&t<T.back);flag(item.dm.el,'new',t<19.8)
+ flag(item.moss.el,'over',wide&&!yours&&t>12.9&&t<13.4);flag(item.moss.el,'sel',t>=13.4&&t<T.read||t>=T.back&&t<T.close)
+ flag(item.dm.el,'over',wide&&!yours&&t>T.read-.5&&t<T.read);flag(item.dm.el,'sel',t>=T.read&&t<T.back);flag(item.dm.el,'new',t<T.read)
  text($('small',item.dm.el),t>=T.reply?answers[choice].reply:QUESTION)
- css($('.badge',item.dm.el),'opacity',t<19.8?'1':'0')
+ css($('.badge',item.dm.el),'opacity',t<T.read?'1':'0')
  // A bot that joins a channel takes its task in the tree with it.
  ;['pip','moss','wren','pip2'].forEach((id,n)=>{
   const el=flyers[n],at=T.join[id]+.3,k=go(t,at,.72,travel),task=['times','fares','map','book'][n]
@@ -242,32 +253,32 @@ function draw(t){
   fade(el,inside?clamp(k*6):0)
  })
  // The stream and the conversation share one panel.
- const shown=during(t,T.open,T.close,.28),chat=t>=19.8&&t<T.back
+ const shown=during(t,T.open,T.close,.28),chat=t>=T.read&&t<T.back
  move(panel,0,(1-shown)*em*.9,mix(.975,1,shown));fade(panel,shown)
- const swap=chat?go(t,19.8,.22):t<20?1:go(t,T.back,.22)
+ const swap=chat?go(t,T.read,.22):t<T.back?1:go(t,T.back,.22)
  css(watch,'visibility',chat?'hidden':'visible');css(watch,'opacity',swap.toFixed(3))
  css(talk,'visibility',chat&&shown>.5?'visible':'hidden');css(talk,'opacity',swap.toFixed(3))
  const head=$('.cap .tag');text($('.cap i'),chat?'Direct message':'on Fares');css(head,'opacity',chat?'0':'1');flag(head,'halt',halted);text(head,halted?'Needs you':'Live')
  // The file it writes: three prices, and then the one it cannot know.
  const a=answers[choice],dog='  dog: '+(t>=T.back?a.code+',':'')
- const typed=[0,0,T.type,T.type+1.05,T.type+2.1,T.type+3.2]
+ const typed=[0,0,T.type,T.type+.7,T.type+1.4,T.type+2.1]
  const active=t<typed[3]-.1?2:t<typed[4]-.1?3:t<typed[5]-.1?4:5
  code.forEach((row,i)=>{
   const span=row.firstElementChild
   if(i>1&&i<6){
-   const full=i===5?dog:source[i],count=i===5&&t>=T.back?7+(t-T.back-.4)/.12:(t-typed[i])/.07
+   const full=i===5?dog:source[i],count=i===5&&t>=T.back?7+(t-T.back-.4)/.12:(t-typed[i])/.045
    put(span,'text',full.slice(0,Math.floor(clamp(count,0,full.length))),v=>{span.innerHTML=tint(v)})
    flag(row,'now',i===active&&!halted);flag(row,'stuck',i===5&&halted)
    if(i===active&&!row.querySelector('.caret'))$$('.caret',row.parentNode).forEach(c=>c.remove()),row.insertAdjacentHTML('beforeend','<i class="caret"></i>')
   }
  })
  // The question, your answer, and the thanks.
- const say=[go(t,19.9,.35),go(t,T.choose,.35),go(t,T.reply,.35)]
+ const say=[go(t,T.read+.1,.35),go(t,T.choose,.35),go(t,T.reply,.35)]
  text($('p',lines[1]),a.say);text($('p',lines[2]),a.reply)
  lines.forEach((el,i)=>{css(el,'opacity',say[i].toFixed(3));move(el,0,(1-say[i])*em*.7)})
- const open4=during(t,20.3,T.choose-.02,.25);fade(replies,chat?open4:0)
- replyButtons.forEach((b,i)=>flag(b,'over',!yours&&!reduce.matches&&i===choice&&t>23.55&&t<T.choose))
- const note=wide?0:during(t,T.write,19.8,.3);move(ping,0,(note-1)*em*5);fade(ping,Math.min(1,note*20))
+ const open4=during(t,T.read+.5,T.choose-.02,.25);fade(replies,chat?open4:0)
+ replyButtons.forEach((b,i)=>flag(b,'over',!yours&&!reduce.matches&&i===choice&&t>T.choose-.35&&t<T.choose))
+ const note=wide?0:during(t,T.write,T.read,.3);move(ping,0,(note-1)*em*5);fade(ping,Math.min(1,note*20))
  // Done tasks fill the gauge.
  const part=(go(t,done.times,.6)+go(t,done.fares,.6))/6,count=t>=done.fares?2:t>=done.times?1:0
  css($('.bar i'),'transform',`scaleX(${part.toFixed(4)})`);text($('.rate'),Math.round(part*100)+'%');text($('.ratio b'),count+'/6')
@@ -328,9 +339,11 @@ answer.onclick=()=>{
  draw(now);buttons();replyButtons[0].focus({preventScroll:true})
 }
 // Until the visitor takes over, the buttons are part of the picture: a pointer may press them, focus stays where it was.
+// In a short window the page scrolls. The question comes into view together with its answers.
+replyButtons.forEach(b=>b.onfocus=()=>root.parentNode.scrollIntoView({block:'nearest'}))
 replyButtons.forEach(b=>b.onmousedown=e=>{if(b.tabIndex<0)e.preventDefault()})
 replyButtons.forEach((b,i)=>b.onclick=()=>{
- if(now<20.3||now>=T.choose)return
+ if(now<T.read+.5||now>=T.choose)return
  const mine=document.activeElement===b
  choice=i;yours=true;asked=true
  news.textContent=`You: ${answers[i].say}. Moss carries on. Fares is done, and booking, which waited for it, can start. 2 of 6 tasks are done.`

@@ -34,3 +34,14 @@
 .gate:focus-visible::after{content:"";position:absolute;inset:-3px -3px auto;height:var(--window-height);outline:2px solid #fff2d5;outline-offset:1px}
 .handle:focus-visible{outline:2px solid var(--paper);outline-offset:-3px}
 
+/* In a short window the links get a row of their own, and the page above it scrolls. */
+@media(max-width:580px) and (max-height:567px),(min-width:581px) and (max-height:700px){
+ .row{--row:calc(5.6% + 46px)}
+ .row iframe{height:calc(100% - var(--row))}
+ .row::before{content:"";position:absolute;inset:auto 0 0;height:var(--row);background:#02050a}
+}
+@media(max-height:567px){
+ .row{--row:50px}
+ .row .return,.row .next{bottom:3px}
+}
+@media(max-width:700px) and (max-height:567px){.row::before{border-top:1px solid #222835}}

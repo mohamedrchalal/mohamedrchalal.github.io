@@ -16,17 +16,18 @@ button{appearance:none;cursor:pointer;min-height:44px;font:inherit;color:inherit
 .name{font:400 clamp(20px,2.7cqw,54px)/1.12 var(--serif);position:absolute;top:5%;left:3.5%;pointer-events:none;letter-spacing:-.026em}
 .copy{position:absolute;top:48%;left:5.7%;width:35.6%;transform:translateY(-50%)}
 .index{font-size:clamp(11px,1.12cqw,20px);color:#d8d4ca;font-variant-numeric:tabular-nums}
-.copy h1{font:normal clamp(36px,5.5cqw,115px)/.98 var(--serif);letter-spacing:-.045em;margin:.29em 0 .38em}
+.copy h1{font:normal clamp(36px,min(5.5cqw,11dvh),115px)/.98 var(--serif);letter-spacing:-.045em;margin:.29em 0 .38em}
 .copy h1:focus{outline:none}
-.copy p{font:normal clamp(14px,1.34cqw,26px)/1.47 var(--sans);color:#d0d0cf;margin:0;max-width:37ch;text-wrap:pretty}
+.copy p{font:normal clamp(14px,min(1.34cqw,2.6dvh),26px)/1.47 var(--sans);color:#d0d0cf;margin:0;max-width:37ch;text-wrap:pretty}
 .copy p+p{margin-top:.8em}
 .source{font:500 clamp(13px,1.24cqw,22px)/1.2 var(--sans);display:inline-flex;margin-top:.8em;gap:.48em;min-height:44px;align-items:center;color:var(--paper);text-underline-offset:.27em;text-decoration-thickness:1px}
 .source svg{width:.85em;height:.85em}
 .source:hover{color:#ffb195}
-.station{position:absolute;left:45.3%;top:14.6%;width:49%;height:65%}
+.station{position:absolute;left:45.3%;top:14.6%;width:49%;height:65%;scroll-margin:8px}
 /* What is real and what is not yet, beside the controls that every moving picture needs. */
 .under{position:absolute;left:45.3%;top:calc(79.6% + 12px);width:49%;display:flex;align-items:flex-start;gap:1.5em;font-size:clamp(12px,1.02cqw,19px)}
 .concept{margin:0;flex:1;max-width:58ch;color:#c0bcb2;line-height:1.4;text-wrap:pretty}
+.gist{display:none}
 .controls{display:flex;gap:.5em;flex:none;margin-left:auto}
 .controls button{display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:0 1em;white-space:nowrap;font-weight:500;border-radius:3px;border:1px solid #6f6c68}
 .controls svg{width:1.05em;height:1.05em;fill:currentColor}
@@ -50,19 +51,27 @@ button{appearance:none;cursor:pointer;min-height:44px;font:inherit;color:inherit
  .station{height:50vw;top:calc(48% - 25vw)}
  .under{top:calc(48% + 25vw + 12px)}
 }
-/* A short, wide window, such as a phone on its side. The controls share the line of the shell's own links. */
-@media(min-width:581px) and (max-height:560px){
- .name{top:12px;font-size:20px}
- .station{top:14px;height:calc(94.4% - 82px)}
- .under{top:0;height:100%;display:block;pointer-events:none}
- .controls{position:absolute;bottom:5.6%;left:0;pointer-events:auto}
- .concept{position:absolute;left:0;bottom:calc(5.6% + 46px);white-space:nowrap;font-size:11.5px}
- .concept .more{display:none}
- .copy{top:46px;bottom:60px;transform:none;display:flex;flex-direction:column}
- .copy h1{margin:.1em 0 .25em;font-size:32px}
+/* A short, wide window. The shell keeps its links in a row below this page, so the page may grow and scroll. */
+@media(min-width:581px) and (max-height:616px){
+ .study{height:auto;min-height:100dvh;overflow:visible;--edge:clamp(14px,44dvh - 180px,90px);--brow:clamp(10px,11dvh - 30px,35px);--size:clamp(20px,min(2.7cqw,7dvh),37px)}
+ .name{top:var(--brow);font-size:var(--size)}
+ .essay{min-height:100dvh;display:grid;grid-template:minmax(212px,1fr) auto / minmax(0,37.5fr) minmax(0,49fr);column-gap:4cqw;padding:var(--edge) 5.7% 8px}
+ .essay>*{position:relative;inset:auto;width:auto;height:auto;transform:none}
+ .copy{grid-row:1/3;align-self:center;padding-top:calc(var(--brow) + 1.12*var(--size) + 12px - var(--edge))}
+ .copy h1{font-size:clamp(30px,min(5cqw,10dvh),72px)}
+ .copy p{font-size:clamp(13px,min(1.6cqw,3.2dvh),18px)}
+ .station,.under{grid-column:2}
+ .under{margin-top:10px;flex-wrap:wrap;gap:8px 14px}
+ .concept{flex:1 1 210px}
+ .controls{margin-left:auto}
+}
+@media(min-width:581px) and (max-height:450px){
+ .copy h1{margin:.25em 0 .42em}
  .copy p{line-height:1.38}
- .copy p{font-size:clamp(13px,1.6cqw,15px)}
- .source{position:absolute;right:0;top:12px;margin:0}
+ .source{position:absolute;right:0;top:calc(var(--brow) + 1.12*var(--size) + 12px - var(--edge) + 1.3em - 1px);margin:0}
+ .under{align-items:center;flex-wrap:nowrap;font-size:11.5px}
+ .concept{flex:1 1 0;line-height:1.3}
+ .long{display:none}.gist{display:inline}
 }
 /* On a phone the scene takes all the room that the words leave. */
 @container(max-width:580px){
@@ -82,11 +91,18 @@ button{appearance:none;cursor:pointer;min-height:44px;font:inherit;color:inherit
  .copy p+p{margin-top:.5em}
  .source{position:absolute;right:0;top:.9em;margin:0;font-size:clamp(13px,3.63cqw,18px)}
 }
-@container(max-width:355px){.name{font-size:18px}.concept .more{display:none}}
+@container(max-width:355px){.name{font-size:18px}.long{display:none}.gist{display:inline}}
 @media(max-width:580px) and (max-height:700px){
- .essay{padding-top:48px;padding-bottom:calc(2.1vh + 45px)}.source{top:2px}.name{top:14px}.copy{margin-top:6px}.concept .more{display:none}
+ .essay{padding-top:48px;padding-bottom:calc(2.1vh + 45px)}.source{top:2px}.name{top:14px}.copy{margin-top:6px}.long{display:none}.gist{display:inline}
  .copy p{font-size:13px;line-height:1.34}
 }
+/* A phone on its side, or a very short window: again the links are outside, and the page scrolls. */
+@media(max-width:580px) and (max-height:520px){
+ .study{height:auto;min-height:100dvh;overflow:visible}
+ .essay{position:relative;min-height:100dvh;padding-bottom:10px}
+ .station{flex:1 0 212px}
+}
+html{scrollbar-width:thin;scrollbar-color:#3a4150 #02050a}
 /*include:scene.css*/
 </style>
 </head>
@@ -107,7 +123,7 @@ button{appearance:none;cursor:pointer;min-height:44px;font:inherit;color:inherit
   <div class="sr" aria-live="polite"></div>
  </div>
  <div class="under">
-  <p class="concept">Concept, based on the working Task braids view. <span class="more">Voice channels, streams and direct messages are not built yet.</span></p>
+  <p class="concept"><span class="long">Concept, based on the working Task braids view. Voice channels, streams and direct messages are not built yet.</span><span class="gist">Voice channels, streams and DMs are concepts.</span></p>
   <div class="controls"></div>
  </div>
 </article>

@@ -2,7 +2,7 @@
   {
     "id": "workctl",
     "name": "workctl",
-    "nav": "bottom"
+    "nav": "row"
   },
   {
     "id": "beatfarmer",
