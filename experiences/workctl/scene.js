@@ -77,10 +77,10 @@ const END=34.4
 const T={split:1,sort:2.9,link:4.7,rooms:6.3,
  join:{pip:7.1,moss:7.8,wren:8.4,pip2:30.8},live:9.3,shut:10.4,
  timesReview:10.9,timesDone:11.9,leave:12.4,
- open:13.4,type:13.8,stop:16.5,write:17.1,read:18.6,choose:23.5,resume:24.2,
- reply:24.4,back:25.4,close:28.1,faresReview:28.5,faresDone:29.6,unlock:29.9,again:31.5}
-// The steps of the version without motion. The third number of a step is where the question stands.
-const steps=[5.95,10.86,17,21.5,25.3,END],ASKING=21.5
+ open:13.4,type:13.8,stop:15.4,write:16,read:17.5,choose:22.4,resume:23.1,
+ reply:23.3,back:24.3,close:28.1,faresReview:28.5,faresDone:29.6,unlock:29.9,again:31.5}
+// The steps of the version without motion, where the question stands, and how far the story goes while somebody is at the replies.
+const steps=[5.95,10.86,15.9,21.5,24.2,27,END],ASKING=21.5,HOLD=T.choose-1.25
 const work={ // from, to: when each bot works, which is when its strand moves
  times:{who:'pip',from:7.9,spans:[[7.9,T.timesReview]]},
  fares:{who:'moss',from:8.6,spans:[[8.6,T.stop],[T.resume+.1,T.faresReview]]},
@@ -118,7 +118,7 @@ const fade=(el,o)=>{css(el,'opacity',o.toFixed(3));css(el,'visibility',o<.01?'hi
 const enter=el=>{if(!reduce.matches&&playing)el.animate([{opacity:0,transform:'translateY(35%)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}
 
 // ---- Layout: two designs, one for a wide frame and one for a narrow one ----
-let S=null,playing=false,now=0,choice=0,asked=false,yours=false,frame=0,before=0
+let S=null,playing=false,now=0,choice=0,asked=false,yours=false,held=false,frame=0,before=0
 function layout(){
  const w=root.clientWidth,h=root.clientHeight
  if(!w||!h)return
@@ -203,7 +203,7 @@ function hand(t){
  let p=stops[0][1]
  for(let i=1;i<stops.length;i++){const [a,from]=stops[i-1],[b,to]=stops[i];if(t>=a){const k=travel((t-a)/(b-a));p={x:mix(from.x,to.x,k),y:mix(from.y,to.y,k)}}}
  const down=presses.reduce((v,at)=>Math.max(v,t<at-.1||t>at+.26?0:t<at?(t-at+.1)/.1:1-(t-at)/.26),0)
- move(cursor,p.x,p.y,1-.16*down);fade(cursor,yours||reduce.matches?0:shown)
+ move(cursor,p.x,p.y,1-.16*down);fade(cursor,yours||held||reduce.matches?0:shown)
 }
 
 // ---- Everything at second t ----
@@ -213,11 +213,12 @@ function draw(t){
  // 1. The goal breaks into tasks, and each goes to its place.
  const up=go(t,T.sort,1,travel),lift=mix(S.goalStart,S.goalMid.y,go(t,T.split-.1,.8,travel))
  move(goal,mix(S.goalMid.x,S.goalTop.x,up),mix(lift,S.goalTop.y,up),mix(wide?1.22:1.1,1,up))
- const order=['times','fares','map','book','guide','launch']
+ const order=['times','fares','map','book','guide','launch'],place={}
  for(const id of order){
   const el=nodes[id],n=order.indexOf(id),born=go(t,T.split+tasks.find(x=>x.id===id).tray*.11,.7)
   const set=go(t,T.sort+[0,.14,.28,.75,.89,1.45][n],.85,travel),from=S.tray[id],to=S.at[id]
-  move(el,mix(mix(S.goalMid.x,from.x,born),to.x,set),mix(mix(lift,from.y,born),to.y,set),mix(.86,1,born))
+  place[id]={x:mix(mix(S.goalMid.x,from.x,born),to.x,set),y:mix(mix(lift,from.y,born),to.y,set)}
+  move(el,place[id].x,place[id].y,mix(.86,1,born))
   css(el,'opacity',clamp(born*1.6).toFixed(3))
   const state=stateOf(id,t),who=state==='claimed'&&work[id].who,mark=who||state
   const [jewel,word]=$('.state',el).children
@@ -225,6 +226,11 @@ function draw(t){
    jewel.innerHTML=who?face(who):icon(art[marks[state]],15);enter(jewel)
   }
   if(text(word,state==='ask'&&!wide?'Needs you':words[state]))enter(word)
+ }
+ // While two cards cross, their titles wait.
+ for(const id of order){
+  const a=place[id],deep=Math.max(...order.map(o=>o===id||t>T.link+1?-9:Math.min((S.at[id].w+S.at[o].w)/2-Math.abs(a.x-place[o].x),S.nh-Math.abs(a.y-place[o].y))))
+  for(const part of [$('b',nodes[id]),$('.state',nodes[id])])css(part,'opacity',(1-clamp((deep+5)/14)).toFixed(2))
  }
  const halted=t>=T.stop&&t<T.resume
  flag(nodes.fares,'streams',t>=T.live&&t<T.stop);flag(nodes.map,'streams',t>=T.live+.3)
@@ -261,7 +267,7 @@ function draw(t){
  const head=$('.cap .tag');text($('.cap i'),chat?'Direct message':'on Fares');css(head,'opacity',chat?'0':'1');flag(head,'halt',halted);text(head,halted?'Needs you':'Live')
  // The file it writes: three prices, and then the one it cannot know.
  const a=answers[choice],dog='  dog: '+(t>=T.back?a.code+',':'')
- const typed=[0,0,T.type,T.type+.7,T.type+1.4,T.type+2.1]
+ const typed=[0,0,0,T.type,T.type+.6,T.type+1.2]
  const active=t<typed[3]-.1?2:t<typed[4]-.1?3:t<typed[5]-.1?4:5
  code.forEach((row,i)=>{
   const span=row.firstElementChild
@@ -277,7 +283,7 @@ function draw(t){
  text($('p',lines[1]),a.say);text($('p',lines[2]),a.reply)
  lines.forEach((el,i)=>{css(el,'opacity',say[i].toFixed(3));move(el,0,(1-say[i])*em*.7)})
  const open4=during(t,T.read+.5,T.choose-.02,.25);fade(replies,chat?open4:0)
- replyButtons.forEach((b,i)=>flag(b,'over',!yours&&!reduce.matches&&i===choice&&t>T.choose-.35&&t<T.choose))
+ replyButtons.forEach((b,i)=>flag(b,'over',!yours&&!held&&!reduce.matches&&i===choice&&t>T.choose-.35&&t<T.choose))
  const note=wide?0:during(t,T.write,T.read,.3);move(ping,0,(note-1)*em*5);fade(ping,Math.min(1,note*20))
  // Done tasks fill the gauge.
  const part=(go(t,done.times,.6)+go(t,done.fares,.6))/6,count=t>=done.fares?2:t>=done.times?1:0
@@ -307,14 +313,16 @@ function buttons(){
  const still=reduce.matches,over=now>=END,waits=yours&&!asked
  const [sign,label]=still?over?['again','Start over']:['next','Next step']:over||waits?['again','Replay']:playing?['pause','Pause']:['play','Play']
  put(run,'label',label,()=>{run.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${signs[sign]}"/></svg><span>${label}</span>`})
- const live=waits||still&&now===ASKING
- put(answer,'off',live,v=>{answer.disabled=v});flag(answer,'lead',over)
+ const live=waits||(still?now===ASKING:now>=T.read+.5&&now<T.choose)
+ put(answer,'off',waits||still&&live,v=>{answer.disabled=v});flag(answer,'lead',over)
  put(replies,'live',live,v=>{replyButtons.forEach(b=>{b.tabIndex=v?0:-1});for(const el of [lines[0],replies])v?el.removeAttribute('aria-hidden'):el.setAttribute('aria-hidden','true')})
 }
 function tick(ms){
  frame=0
  if(!playing||document.hidden)return
+ const was=now
  now=Math.min(END,now+Math.max(0,Math.min(.05,(ms-before)/1000)));before=ms
+ if(held&&!yours&&was<T.choose)now=Math.min(now,Math.max(was,HOLD))
  if(yours&&!asked&&now>=ASKING){now=ASKING;playing=false}
  if(now>=T.choose)asked=true
  if(now>=END)playing=false
@@ -333,15 +341,29 @@ run.onclick=()=>{
  if(now>=END||yours&&!asked){now=0;choice=0;yours=asked=false}
  play()
 }
-const told=['Six tasks stand in a tree below the goal, linked in the order they depend on each other.','Three agents have joined channels and claimed timetable, fares and map. Two of them stream.','You watch Moss write the fares. It stops at the price for dogs.','Moss asks: '+QUESTION,'You have answered, and Moss carries on.','Fares is done. Booking, which waited for it, has started. 2 of 6 tasks are done.']
+const told=['Six tasks stand in a tree below the goal, linked in the order they depend on each other.','Three agents have joined channels and claimed timetable, fares and map. Two of them stream.','You watch Moss write the fares. It stops at the price for dogs.','Moss asks: '+QUESTION,'You have answered, and Moss carries on.','Your answer is in the file.','Fares is done. Booking, which waited for it, has started. 2 of 6 tasks are done.']
 answer.onclick=()=>{
  pause();yours=true;asked=false;now=ASKING;news.textContent=''
  draw(now);buttons();replyButtons[0].focus({preventScroll:true})
 }
-// Until the visitor takes over, the buttons are part of the picture: a pointer may press them, focus stays where it was.
+// Somebody who points at a reply, touches it or moves the focus there answers in their own time. A mouse that was only lying there does not count.
+const at={pointer:false,focus:false}
+function hold(by,on){
+ at[by]=on
+ if(held===(at.pointer||at.focus))return
+ held=!held
+ if(!held&&!yours&&now<T.choose)now=Math.min(now,HOLD)
+ draw(now)
+}
+replyButtons.forEach(b=>{
+ b.onpointermove=e=>{if(e.movementX||e.movementY)hold('pointer',true)}
+ b.onpointerdown=()=>hold('pointer',true)
+ b.onpointerleave=b.onpointercancel=()=>hold('pointer',false)
+ b.onblur=()=>hold('focus',false)
+})
 // In a short window the page scrolls. The question comes into view together with its answers.
-replyButtons.forEach(b=>b.onfocus=()=>root.parentNode.scrollIntoView({block:'nearest'}))
-replyButtons.forEach(b=>b.onmousedown=e=>{if(b.tabIndex<0)e.preventDefault()})
+replyButtons.forEach(b=>b.onfocus=()=>{hold('focus',true);root.parentNode.scrollIntoView({block:'nearest'})})
+replyButtons.forEach(b=>b.onmousedown=e=>{if(!yours&&!reduce.matches)e.preventDefault()})
 replyButtons.forEach((b,i)=>b.onclick=()=>{
  if(now<T.read+.5||now>=T.choose)return
  const mine=document.activeElement===b

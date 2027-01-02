@@ -44,4 +44,4 @@
  .row{--row:50px}
  .row .return,.row .next{bottom:3px}
 }
-@media(max-width:700px) and (max-height:567px){.row::before{border-top:1px solid #222835}}
+@media(max-width:700px) and (max-height:567px){.row iframe{border-bottom:1px solid #2c3442}}
