@@ -2,7 +2,7 @@
 
 [mohamedrchalal.com](https://mohamedrchalal.com/)
 
-A hummingbird you browse by dragging its wing. Each stop on the arc opens a project with something to try: hand a task from one coding agent to another, make a four-bar song, compare a cut with a dissolve, play a cat, or write on the light in Still Water.
+A hummingbird you browse by dragging its wing. Each stop on the arc opens a project with something to try: answer a coding agent that waits for you, make a four-bar song, compare a cut with a dissolve, play a cat, or write on the light in Still Water.
 
 The page is one HTML file with no framework or packages, and it loads nothing else but its icon. Outbound project links are the only thing that needs a connection.
 
@@ -15,6 +15,7 @@ Open `index.html` in a browser. To change something, edit the source and run `no
 - [`shell/`](shell) draws the bird, the reel and the flight between pages, and handles sound and navigation.
 - [`experiences/`](experiences) holds one folder per project. Each builds to a page that works by itself. Only the open page is mounted, in a frame of its own.
 - [`manifest.json`](manifest.json) sets the order.
+- [workctl](experiences/workctl) plays a short story in a concept of Task braids, a view of the tasks that coding agents share, with a made-up project. The tree, strands, progress and questions are in the real view. Voice channels, streams and direct messages are not built yet.
 - [BeatFarmer](experiences/beatfarmer) plays a small song with the drum recipes, voices and song rules of [BeatFarmer Studio](https://github.com/mohamedrchalal/beatfarmer-studio). All of it is synthesized on the page.
 - [Still Water](experiences/still-water) works out how a sheet of water has to be shaped so that the light falling through it draws a picture on the wall. It runs on WebGL2, with a Canvas version for computers without it.
 
